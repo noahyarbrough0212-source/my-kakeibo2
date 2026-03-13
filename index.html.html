@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kakeibo Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--r:18px;--r-sm:13px;--r-xs:9px;--accent:#6C63FF;--accent-dim:rgba(108,99,255,0.13);--accent-glow:rgba(108,99,255,0.22);--green:#22D07A;--green-dim:rgba(34,208,122,0.12);--red:#FF5C7A;--red-dim:rgba(255,92,122,0.1);--amber:#FFB340;--amber-dim:rgba(255,179,64,0.12);--cyan:#38BDF8;--cyan-dim:rgba(56,189,248,0.1);}
+[data-theme="dark"]{--bg:#0A0A0F;--bg2:#111118;--bg3:#18181F;--card:#1C1C26;--card2:#222230;--card3:#2A2A3A;--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);--border3:rgba(255,255,255,0.18);--text:#EEEEFF;--text2:#9090B8;--text3:#55557A;--nav:rgba(10,10,15,0.96);--shadow:0 8px 32px rgba(0,0,0,0.5);--input:rgba(255,255,255,0.04);}
+[data-theme="light"]{--bg:#F0F0F8;--bg2:#E8E8F4;--bg3:#DDDDEE;--card:#FFFFFF;--card2:#F6F6FC;--card3:#EDEDF8;--border:rgba(0,0,0,0.06);--border2:rgba(0,0,0,0.1);--border3:rgba(0,0,0,0.18);--text:#0A0A1E;--text2:#505075;--text3:#9090B0;--nav:rgba(240,240,248,0.96);--shadow:0 4px 20px rgba(0,0,0,0.07);--input:rgba(0,0,0,0.03);--accent:#5550DD;--accent-dim:rgba(85,80,221,0.1);--green:#15A85A;--green-dim:rgba(21,168,90,0.1);--red:#E0365A;--red-dim:rgba(224,54,90,0.08);}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;transition:background .35s,color .35s;}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0;transition:background .35s;}
+.blob1{width:500px;height:500px;top:-150px;left:-150px;background:rgba(108,99,255,0.07);}
+.blob2{width:400px;height:400px;bottom:-100px;right:-100px;background:rgba(34,208,122,0.045);}
+[data-theme="light"] .blob1{background:rgba(108,99,255,0.035);}
+[data-theme="light"] .blob2{background:rgba(34,208,122,0.025);}
+.app{max-width:420px;margin:0 auto;min-height:100vh;position:relative;z-index:1;padding-bottom:16px;padding-left:60px;}
+/* STATUS BAR */
+.sb{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 0;}
+.sb-time{font-size:13px;font-weight:600;letter-spacing:.2px;}
+.sb-batt{display:flex;align-items:center;gap:5px;}
+.batt-shell{width:24px;height:12px;border:1.5px solid var(--text2);border-radius:3px;padding:1.5px;position:relative;}
+.batt-shell::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:2.5px;height:5px;background:var(--text2);border-radius:0 1.5px 1.5px 0;}
+.batt-fill{height:100%;border-radius:1.5px;transition:width .5s,background .5s;}
+.batt-pct{font-size:11px;font-weight:500;color:var(--text2);}
+/* HEADER */
+.hdr{padding:14px 22px 0;display:flex;justify-content:space-between;align-items:center;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-mark{width:37px;height:37px;border-radius:11px;background:linear-gradient(135deg,var(--accent),#9050FF);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;font-family:'Space Grotesk',sans-serif;flex-shrink:0;box-shadow:0 4px 14px var(--accent-glow);}
+.logo-text{line-height:1.15;}
+.logo-main{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;letter-spacing:-.3px;}
+.logo-subtext{font-size:10px;color:var(--text3);letter-spacing:.5px;margin-top:1px;}
+.hdr-right{display:flex;align-items:center;gap:7px;}
+/* Currency pill */
+.cpill{display:flex;background:var(--card);border:1px solid var(--border2);border-radius:22px;overflow:hidden;height:31px;}
+.copt{padding:0 12px;font-size:11px;font-weight:600;cursor:pointer;height:100%;display:flex;align-items:center;transition:all .2s;color:var(--text3);}
+.copt.on{background:var(--accent);color:#fff;border-radius:22px;}
+.icon-btn{width:33px;height:33px;border-radius:var(--r-xs);border:1px solid var(--border2);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;font-size:14px;}
+.icon-btn:hover{background:var(--card2);}
+/* TABS */
+.tabs{display:flex;gap:3px;padding:13px 22px 0;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:7px 14px;border-radius:22px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--text3);white-space:nowrap;transition:all .18s;font-family:'Inter',sans-serif;}
+.tab:hover{color:var(--text);background:var(--card);}
+.tab.active{background:var(--card2);color:var(--text);border-color:var(--border2);font-weight:600;}
+/* SCREENS */
+.screen{display:none;padding:16px 22px 0;}
+.screen.active{display:block;animation:fadeUp .28s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* BOTTOM NAV */
+.bnav{position:fixed;top:50%;left:calc(50% - 224px);transform:translateY(-50%);width:48px;background:var(--card);border:1px solid var(--border2);border-radius:24px;display:flex;flex-direction:column;padding:8px 0;gap:0;z-index:100;box-shadow:var(--shadow);}
+.nb{width:40px;height:40px;padding:0;border:none;background:transparent;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:12px;transition:all .18s;margin:0 auto;position:relative;}
+.nb svg{width:18px;height:18px;stroke:var(--text3);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .18s;}
+.nb:hover svg{stroke:var(--text);}
+.nb.active svg{stroke:var(--text);}
+.nb.active::after{content:'';position:absolute;right:0;top:50%;transform:translateY(-50%);width:3px;height:20px;background:var(--text);border-radius:3px 0 0 3px;}
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);}
+/* HERO */
+.hero{background:linear-gradient(145deg,#4A40DD 0%,#7B45E8 50%,#B040FF 100%);border-radius:var(--r);padding:26px;margin-bottom:14px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:rgba(255,255,255,0.07);border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-60px;left:-30px;width:220px;height:220px;background:rgba(255,255,255,0.04);border-radius:50%;}
+.hero-label{font-size:10px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,0.65);margin-bottom:10px;position:relative;z-index:1;}
+.hero-amt{font-family:'Space Grotesk',sans-serif;font-size:52px;font-weight:700;line-height:1;letter-spacing:-2.5px;color:#fff;margin-bottom:5px;position:relative;z-index:1;}
+.hero-sub{font-size:12px;color:rgba(255,255,255,0.6);position:relative;z-index:1;}
+.hero-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.14);backdrop-filter:blur(4px);border-radius:22px;padding:5px 11px;font-size:11px;font-weight:600;color:#fff;margin-top:13px;position:relative;z-index:1;}
+/* VIBE */
+.vibe{background:var(--accent-dim);border:1px solid rgba(108,99,255,0.18);border-radius:var(--r-sm);padding:13px 16px;margin-bottom:14px;font-size:13px;line-height:1.6;color:var(--text2);}
+.vibe strong{color:var(--accent);font-weight:600;}
+/* RING */
+.ring-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:14px;display:flex;gap:18px;align-items:center;box-shadow:var(--shadow);}
+.ring-wrap{position:relative;width:100px;height:100px;flex-shrink:0;}
+.ring-svg{transform:rotate(-90deg);}
+.ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.ring-val{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;line-height:1;}
+.ring-lbl{font-size:9px;color:var(--text3);letter-spacing:.8px;margin-top:2px;}
+.leg-item{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;}
+.leg-item:last-child{margin-bottom:0;}
+.leg-l{display:flex;align-items:center;gap:7px;color:var(--text2);}
+.leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.leg-v{font-weight:600;font-size:12px;}
+/* STATS */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:16px;box-shadow:var(--shadow);}
+.stat-l{font-size:10px;color:var(--text3);margin-bottom:6px;font-weight:500;letter-spacing:.3px;}
+.stat-v{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;letter-spacing:-.5px;line-height:1;}
+.stat-tag{display:inline-block;margin-top:6px;font-size:10px;padding:3px 9px;border-radius:22px;font-weight:600;}
+.g{color:var(--green);}.r{color:var(--red);}.a{color:var(--amber);}
+.tg{background:var(--green-dim);color:var(--green);}
+.tr{background:var(--red-dim);color:var(--red);}
+.ta{background:var(--amber-dim);color:var(--amber);}
+/* SECTION HEADER */
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.sh-title{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;letter-spacing:-.3px;}
+.sh-cnt{font-size:12px;color:var(--text3);}
+/* SUB ITEMS */
+.sub-item{background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:13px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;box-shadow:var(--shadow);transition:all .2s;}
+.sub-item:hover{border-color:var(--border2);transform:translateX(-3px);}
+.sub-ico{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.sub-info{flex:1;min-width:0;}
+.sub-name{font-weight:600;font-size:14px;margin-bottom:2px;}
+.sub-meta{font-size:11px;color:var(--text3);}
+.sub-tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:22px;background:var(--accent-dim);color:var(--accent);margin-top:3px;}
+.sub-r{text-align:right;flex-shrink:0;}
+.sub-price{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;margin-bottom:2px;}
+.sub-price-sub{font-size:10px;color:var(--text3);margin-bottom:3px;}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:22px;}
+.ba{background:var(--green-dim);color:var(--green);}
+.bt{background:var(--amber-dim);color:var(--amber);}
+.swipe-del{position:absolute;right:-70px;top:0;bottom:0;width:70px;background:var(--red);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;transition:right .2s;}
+.sub-item:hover .swipe-del{right:0;}
+.swipe-del span{font-size:12px;color:#fff;font-weight:700;}
+.del-btn{background:none;border:none;color:var(--red);font-size:14px;cursor:pointer;padding:4px;opacity:0;transition:opacity .2s;flex-shrink:0;}
+.sub-item:hover .del-btn{opacity:1;}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:13px 2px;border-top:1px solid var(--border);margin-top:4px;}
+.total-l{font-size:13px;color:var(--text3);}
+.total-v{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;}
+/* EMPTY */
+.empty{text-align:center;padding:48px 20px;color:var(--text3);}
+.empty-ico{font-size:38px;margin-bottom:12px;}
+.empty p{font-size:13px;line-height:1.75;}
+/* ADD BTN */
+.add-btn{width:100%;padding:14px;background:var(--accent);color:#fff;border:none;border-radius:var(--r-sm);font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:14px;transition:opacity .2s,transform .12s;letter-spacing:.2px;box-shadow:0 4px 16px var(--accent-glow);}
+.add-btn:hover{opacity:.88;}
+.add-btn:active{transform:scale(.98);}
+/* FUTURE */
+.future-intro{font-size:13px;color:var(--text3);line-height:1.7;margin-bottom:16px;}
+.tog-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s;box-shadow:var(--shadow);}
+.tog-card.sel{border-color:var(--accent);background:var(--accent-dim);}
+.tog-circle{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.tog-card.sel .tog-circle{background:var(--accent);border-color:var(--accent);}
+.tog-check{font-size:9px;color:#fff;font-weight:700;display:none;}
+.tog-card.sel .tog-check{display:block;}
+.tog-name{font-weight:600;flex:1;font-size:13px;}
+.tog-price{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;}
+.slider-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin:14px 0;box-shadow:var(--shadow);}
+.slider-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:14px;align-items:baseline;}
+.slider-lbl strong{color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;}
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;border-radius:2px;background:var(--card3);outline:none;cursor:pointer;margin-bottom:8px;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 0 0 4px var(--accent-dim);}
+.slider-ticks{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);}
+.proj-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.proj-card{background:var(--card2);border:1px solid var(--border);border-radius:var(--r-sm);padding:14px 10px;text-align:center;}
+.proj-card.hi{border-color:var(--accent);background:var(--accent-dim);}
+.proj-yr{font-size:10px;color:var(--text3);margin-bottom:5px;font-weight:500;}
+.proj-v{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;color:var(--accent);letter-spacing:-.5px;}
+.proj-v.big{font-size:21px;}
+.proj-l{font-size:9px;color:var(--text3);margin-top:3px;}
+/* JP */
+.jp-hdr{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.jp-flag{width:38px;height:38px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid var(--border);}
+.jp-title{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;}
+.jp-sub{font-size:11px;color:var(--text3);}
+.fx-banner{background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow);}
+.fx-live{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text3);}
+.fx-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.fx-val{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;}
+.fx-item{background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:14px 15px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);}
+.fx-ico{width:40px;height:40px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.fx-info{flex:1;}.fx-name{font-weight:600;font-size:13px;margin-bottom:2px;}.fx-cat{font-size:10px;color:var(--text3);}
+.fx-r{text-align:right;}.fx-jpy{font-size:11px;color:var(--text3);}.fx-usd{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--green);}
+/* ===== SETTINGS ===== */
+.sg{margin-bottom:22px;}
+.sg-title{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);margin-bottom:10px;padding:0 2px;}
+.s-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow);}
+.s-row{display:flex;align-items:center;gap:13px;padding:14px 16px;border-bottom:1px solid var(--border);transition:background .15s;}
+.s-row:last-child{border-bottom:none;}
+.s-row.tap{cursor:pointer;}
+.s-row.tap:hover{background:var(--card2);}
+.s-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.s-txt{flex:1;min-width:0;}
+.s-lbl{font-size:13px;font-weight:500;margin-bottom:1px;}
+.s-meta{font-size:11px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.s-input{background:transparent;border:none;outline:none;color:var(--accent);font-size:13px;font-family:'Inter',sans-serif;text-align:right;width:150px;padding:0;font-weight:500;}
+.s-input::placeholder{color:var(--text3);}
+.s-chev{color:var(--text3);font-size:16px;flex-shrink:0;}
+/* iOS toggle */
+.ios{position:relative;width:44px;height:26px;flex-shrink:0;}
+.ios input{opacity:0;width:0;height:0;position:absolute;}
+.ios-sl{position:absolute;inset:0;background:var(--card3);border-radius:100px;cursor:pointer;transition:background .25s;}
+.ios-sl::before{content:'';position:absolute;height:20px;width:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .25s cubic-bezier(.34,1.56,.64,1);box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.ios input:checked+.ios-sl{background:var(--accent);}
+.ios input:checked+.ios-sl::before{transform:translateX(18px);}
+/* CHIPS */
+.chips-wrap{padding:13px 16px;border-top:1px solid var(--border);}
+.chips-lbl{font-size:11px;color:var(--text3);margin-bottom:9px;font-weight:500;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{padding:5px 12px;border-radius:22px;border:1px solid var(--border2);background:var(--card2);font-size:12px;font-weight:500;cursor:pointer;transition:all .18s;color:var(--text3);}
+.chip:hover{border-color:var(--border3);color:var(--text);}
+.chip.on{border-color:var(--accent);background:var(--accent-dim);color:var(--accent);font-weight:600;}
+/* PAYMENTS STEPPER */
+.pmt-wrap{padding:14px 16px;border-top:1px solid var(--border);}
+.pmt-lbl{font-size:11px;color:var(--text3);margin-bottom:12px;font-weight:500;}
+.pmt-row{display:flex;align-items:center;gap:12px;}
+.pmt-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--border2);background:var(--card2);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s;color:var(--text2);flex-shrink:0;line-height:1;}
+.pmt-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);}
+.pmt-val{flex:1;text-align:center;}
+.pmt-num{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;}
+.pmt-unit{font-size:11px;color:var(--text3);margin-top:2px;}
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(14px);z-index:200;align-items:flex-end;justify-content:center;}
+.overlay.open{display:flex;animation:fi .2s ease;}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.modal{background:var(--card);border-radius:26px 26px 0 0;width:100%;max-width:420px;padding:22px 20px 40px;border-top:1px solid var(--border2);animation:su .3s ease;max-height:92vh;overflow-y:auto;}
+@keyframes su{from{transform:translateY(60px)}to{transform:translateY(0)}}
+.modal-handle{width:38px;height:4px;background:var(--card3);border-radius:2px;margin:0 auto 18px;}
+.modal-title{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;margin-bottom:16px;}
+.srch-wrap{position:relative;margin-bottom:13px;}
+.srch-in{width:100%;background:var(--input);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 14px 12px 40px;color:var(--text);font-size:14px;font-family:'Inter',sans-serif;outline:none;transition:border .2s;}
+.srch-in:focus{border-color:var(--accent);}
+.srch-in::placeholder{color:var(--text3);}
+.srch-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;}
+.dd{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card2);border:1px solid var(--border2);border-radius:var(--r-sm);max-height:200px;overflow-y:auto;z-index:300;display:none;box-shadow:var(--shadow);}
+.dd.open{display:block;animation:fadeUp .15s ease;}
+.dd-item{display:flex;align-items:center;gap:9px;padding:10px 13px;cursor:pointer;transition:background .15s;font-size:13px;}
+.dd-item:hover{background:var(--card3);}
+.d-em{font-size:17px;width:24px;text-align:center;flex-shrink:0;}
+.d-nm{font-weight:500;flex:1;}
+.d-bx{font-size:10px;color:var(--accent);font-weight:600;background:var(--accent-dim);padding:2px 7px;border-radius:22px;}
+.d-ct{font-size:10px;color:var(--text3);}
+.dd-empty{padding:16px;text-align:center;color:var(--text3);font-size:13px;}
+.flbl{font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;display:block;}
+.fin,.fsel{width:100%;background:var(--input);border:1px solid var(--border);border-radius:var(--r-sm);padding:11px 13px;color:var(--text);font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:border .2s;margin-bottom:12px;}
+.fsel{appearance:none;cursor:pointer;}
+.fin:focus,.fsel:focus{border-color:var(--accent);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.plan-sec{margin-bottom:13px;display:none;}
+.plan-lbl{font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;display:block;}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.plan-opt{padding:10px 12px;border-radius:11px;border:1px solid var(--border);background:var(--input);cursor:pointer;transition:all .18s;text-align:left;}
+.plan-opt:hover{border-color:var(--border2);}
+.plan-opt.sel{border-color:var(--accent);background:var(--accent-dim);}
+.p-nm{font-size:12px;font-weight:600;margin-bottom:2px;}
+.p-pr{font-size:11px;color:var(--text3);}
+.plan-opt.sel .p-pr{color:var(--accent);}
+.custom-wrap{display:none;margin-top:8px;}
+.m-sub{width:100%;padding:14px;background:var(--accent);color:#fff;border:none;border-radius:var(--r-sm);font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:6px;transition:all .2s;letter-spacing:.2px;box-shadow:0 4px 16px var(--accent-glow);}
+.m-sub:hover{opacity:.88;}
+.m-cancel{width:100%;padding:10px;background:transparent;color:var(--text3);border:none;font-size:13px;cursor:pointer;margin-top:4px;font-family:'Inter',sans-serif;}
+/* TOAST */
+.toast{position:fixed;top:66px;left:50%;transform:translateX(-50%) translateY(-28px);width:370px;max-width:92vw;background:var(--card);border:1px solid var(--border2);border-top:3px solid var(--accent);border-radius:var(--r-sm);padding:14px 17px;box-shadow:var(--shadow);z-index:500;opacity:0;pointer-events:none;transition:all .38s cubic-bezier(.34,1.56,.64,1);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast-hdr{display:flex;align-items:center;gap:9px;margin-bottom:3px;}
+.toast-ico{font-size:16px;}
+.toast-title{font-weight:700;font-size:13px;flex:1;}
+.toast-time{font-size:10px;color:var(--text3);}
+.toast-body{font-size:12px;color:var(--text2);line-height:1.55;}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-thumb{background:var(--card3);border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="blob blob1"></div><div class="blob blob2"></div>
+<div class="app">
+  <!-- STATUS BAR -->
+  <div class="sb">
+    <span class="sb-time" id="live-time">--:--</span>
+    <div class="sb-batt">
+      <span class="batt-pct" id="batt-pct"></span>
+      <div class="batt-shell"><div class="batt-fill" id="batt-fill" style="width:80%;background:var(--green)"></div></div>
+    </div>
+  </div>
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="logo">
+      <div class="logo-mark">家</div>
+      <div class="logo-text">
+        <div class="logo-main">Kakeibo Digital</div>
+        <div class="logo-subtext">SUBSCRIPTION GUARDIAN</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="cpill">
+        <div class="copt on" id="cp-usd" onclick="setCurrency('USD')">USD</div>
+        <div class="copt" id="cp-jpy" onclick="setCurrency('JPY')">¥</div>
+      </div>
+      <div class="icon-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle theme">🌙</div>
+    </div>
+  </div>
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showScreen('pulse',this)">Pulse</button>
+    <button class="tab" onclick="showScreen('subs',this)">Subscriptions</button>
+    <button class="tab" onclick="showScreen('future',this)">Future You</button>
+    <button class="tab" onclick="showScreen('japan',this)">🇯🇵 JP</button>
+    <button class="tab" onclick="showScreen('settings',this)">Settings</button>
+  </div>
+
+  <!-- PULSE -->
+  <div class="screen active" id="screen-pulse">
+    <div id="pulse-empty" class="empty" style="margin-top:16px;"><div class="empty-ico">📊</div><p>No subscriptions yet.<br>Add your first to see your Pulse.</p></div>
+    <div id="pulse-content" style="display:none;margin-top:12px;">
+      <div class="vibe" id="vibe-text">Loading…</div>
+      <div class="hero">
+        <div class="hero-label">Annual Opportunity Cost</div>
+        <div class="hero-amt" id="opp-val">$0</div>
+        <div class="hero-sub" id="opp-sub">Across 0 subscriptions</div>
+        <div class="hero-badge">🔥 Reclaim your money</div>
+      </div>
+      <div class="ring-card">
+        <div class="ring-wrap">
+          <svg class="ring-svg" width="100" height="100" viewBox="0 0 100 100" id="ring-svg">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--card3)" stroke-width="9"/>
+          </svg>
+          <div class="ring-c"><div class="ring-val" id="ring-mo">$0</div><div class="ring-lbl">/ MONTH</div></div>
+        </div>
+        <div style="flex:1" id="ring-legend"></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-l">SUBSCRIPTIONS</div><div class="stat-v g" id="s-count">0</div><div class="stat-tag tg">Active</div></div>
+        <div class="stat"><div class="stat-l">MONTHLY</div><div class="stat-v r" id="s-mo">$0</div><div class="stat-tag tr">Recurring</div></div>
+        <div class="stat"><div class="stat-l">YEARLY</div><div class="stat-v a" id="s-yr">$0</div><div class="stat-tag ta">Projected</div></div>
+        <div class="stat"><div class="stat-l">AVG / SERVICE</div><div class="stat-v" id="s-avg" style="font-size:18px;">$0</div><div class="stat-tag tg">Per month</div></div>
+      </div>
+    </div>
+    <button class="add-btn" onclick="openModal()">＋ Add Subscription</button>
+  </div>
+
+  <!-- SUBSCRIPTIONS -->
+  <div class="screen" id="screen-subs">
+    <div style="margin-top:16px;">
+      <div class="sh"><div class="sh-title">All Subscriptions</div><div class="sh-cnt" id="sub-cnt">0 active</div></div>
+      <div id="sub-list"><div class="empty"><div class="empty-ico">🗂️</div><p>No subscriptions yet.<br>Add your first below.</p></div></div>
+      <div id="sub-total" class="total-row" style="display:none;"><div class="total-l">Total monthly</div><div class="total-v r" id="sub-tv">$0/mo</div></div>
+    </div>
+    <button class="add-btn" onclick="openModal()">＋ Add Subscription</button>
+  </div>
+
+  <!-- FUTURE YOU -->
+  <div class="screen" id="screen-future">
+    <div style="margin-top:16px;">
+      <div class="sh-title" style="margin-bottom:6px;">📈 Future-You Calculator</div>
+      <div class="future-intro">Toggle subscriptions you'd cancel — watch that money compound in the S&P 500.</div>
+      <div id="fut-empty" class="empty"><div class="empty-ico">🔮</div><p>Add subscriptions to use<br>the Future-You Calculator.</p></div>
+      <div id="fut-list"></div>
+      <div id="fut-calc" style="display:none;">
+        <div class="slider-card">
+          <div class="slider-lbl"><span>Monthly savings</span><strong id="sl-mo">$0.00</strong></div>
+          <input type="range" min="0.01" max="500" value="0.01" step="0.01" id="invest-sl" oninput="updateProj(this.value)">
+          <div class="slider-ticks"><span>$0</span><span>$125</span><span>$250</span><span>$500</span></div>
+        </div>
+        <div class="proj-grid">
+          <div class="proj-card"><div class="proj-yr">10 years</div><div class="proj-v" id="p10">$0</div><div class="proj-l">@ 10% avg/yr</div></div>
+          <div class="proj-card hi"><div class="proj-yr">20 years</div><div class="proj-v big" id="p20">$0</div><div class="proj-l">@ 10% avg/yr</div></div>
+          <div class="proj-card"><div class="proj-yr">30 years</div><div class="proj-v" id="p30">$0</div><div class="proj-l">@ 10% avg/yr</div></div>
+        </div>
+        <div style="font-size:10px;color:var(--text3);text-align:center;margin-top:10px;line-height:1.6;">Historical S&P 500 avg ~10%/yr · Not financial advice</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAPAN -->
+  <div class="screen" id="screen-japan">
+    <div style="margin-top:16px;">
+      <div class="jp-hdr"><div class="jp-flag">🇯🇵</div><div><div class="jp-title">Japanese Market</div><div class="jp-sub">Localized recurring services</div></div></div>
+      <div class="fx-banner"><div class="fx-live"><div class="fx-dot"></div>Live rate · USD/JPY</div><div class="fx-val">¥149.32 = $1.00</div></div>
+      <div class="fx-item"><div class="fx-ico">📡</div><div class="fx-info"><div class="fx-name">NHK受信料</div><div class="fx-cat">Public Broadcasting</div></div><div class="fx-r"><div class="fx-jpy">¥1,320/mo</div><div class="fx-usd">$8.84</div></div></div>
+      <div class="fx-item"><div class="fx-ico">📱</div><div class="fx-info"><div class="fx-name">Docomo ギガホ</div><div class="fx-cat">Mobile · NTT Docomo</div></div><div class="fx-r"><div class="fx-jpy">¥7,315/mo</div><div class="fx-usd">$48.99</div></div></div>
+      <div class="fx-item"><div class="fx-ico">🎌</div><div class="fx-info"><div class="fx-name">U-NEXT</div><div class="fx-cat">Streaming</div></div><div class="fx-r"><div class="fx-jpy">¥2,189/mo</div><div class="fx-usd">$14.66</div></div></div>
+      <div class="fx-item"><div class="fx-ico">🏪</div><div class="fx-info"><div class="fx-name">楽天プレミアム</div><div class="fx-cat">Rakuten Premium</div></div><div class="fx-r"><div class="fx-jpy">¥550/mo</div><div class="fx-usd">$3.68</div></div></div>
+      <div class="fx-item"><div class="fx-ico">🎮</div><div class="fx-info"><div class="fx-name">Nintendo Switch Online</div><div class="fx-cat">Gaming · ファミリープラン</div></div><div class="fx-r"><div class="fx-jpy">¥4,500/yr</div><div class="fx-usd">$30.14/yr</div></div></div>
+      <div class="fx-item"><div class="fx-ico">📚</div><div class="fx-info"><div class="fx-name">dマガジン</div><div class="fx-cat">Digital Magazines</div></div><div class="fx-r"><div class="fx-jpy">¥580/mo</div><div class="fx-usd">$3.88</div></div></div>
+      <div class="total-row"><div class="total-l">Total (JPY services)</div><div class="total-v g">$80.05/mo</div></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="screen" id="screen-settings">
+    <div style="margin-top:16px;">
+      <div class="sh-title" style="margin-bottom:18px;">Settings</div>
+
+      <div class="sg">
+        <div class="sg-title">Account</div>
+        <div class="s-card">
+          <div class="s-row"><div class="s-ico" style="background:rgba(56,189,248,0.12);">📧</div><div class="s-txt"><div class="s-lbl">Email Address</div><div class="s-meta" id="email-disp">Not linked</div></div><input class="s-input" id="email-in" type="email" placeholder="you@email.com" oninput="upContact('email')"></div>
+          <div class="s-row"><div class="s-ico" style="background:rgba(34,208,122,0.12);">📱</div><div class="s-txt"><div class="s-lbl">Phone Number</div><div class="s-meta" id="phone-disp">Not linked</div></div><input class="s-input" id="phone-in" type="tel" placeholder="+1 (555) 000-0000" oninput="upContact('phone')"></div>
+        </div>
+      </div>
+
+      <div class="sg">
+        <div class="sg-title">Currency</div>
+        <div class="s-card">
+          <div class="s-row">
+            <div class="s-ico" style="background:rgba(255,179,64,0.12);">💴</div>
+            <div class="s-txt"><div class="s-lbl">Show prices in Yen</div><div class="s-meta">For exchange students · ¥149.32 / $1</div></div>
+            <label class="ios"><input type="checkbox" id="yen-tog" onchange="toggleYen()"><span class="ios-sl"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="sg">
+        <div class="sg-title">Notifications</div>
+        <div class="s-card">
+          <div class="s-row"><div class="s-ico" style="background:rgba(255,179,64,0.12);">🔔</div><div class="s-txt"><div class="s-lbl">Payment Alerts</div><div class="s-meta">Notify before you get charged</div></div><label class="ios"><input type="checkbox" id="notif-tog" onchange="toggleNotif()"><span class="ios-sl"></span></label></div>
+          <div class="s-row notif-ch" id="row-email" style="opacity:.4;pointer-events:none;"><div class="s-ico" style="background:rgba(56,189,248,0.1);">📧</div><div class="s-txt"><div class="s-lbl">Email Alerts</div><div class="s-meta">Send to linked email</div></div><label class="ios"><input type="checkbox" id="notif-email"><span class="ios-sl"></span></label></div>
+          <div class="s-row notif-ch" id="row-sms" style="opacity:.4;pointer-events:none;"><div class="s-ico" style="background:rgba(34,208,122,0.1);">💬</div><div class="s-txt"><div class="s-lbl">SMS Alerts</div><div class="s-meta">Send to linked phone</div></div><label class="ios"><input type="checkbox" id="notif-sms"><span class="ios-sl"></span></label></div>
+          <div class="s-row notif-ch" id="row-app" style="opacity:.4;pointer-events:none;"><div class="s-ico" style="background:rgba(108,99,255,0.12);">📲</div><div class="s-txt"><div class="s-lbl">In-App Alerts</div><div class="s-meta">Show inside Kakeibo</div></div><label class="ios"><input type="checkbox" id="notif-app" checked><span class="ios-sl"></span></label></div>
+
+          <div class="chips-wrap notif-ch" id="timing-chips" style="opacity:.4;pointer-events:none;">
+            <div class="chips-lbl">Notify me this far before a charge:</div>
+            <div class="chips">
+              <div class="chip" onclick="toggleChip(this)" data-days="1">1 day</div>
+              <div class="chip on" onclick="toggleChip(this)" data-days="3">3 days</div>
+              <div class="chip" onclick="toggleChip(this)" data-days="7">1 week</div>
+              <div class="chip" onclick="toggleChip(this)" data-days="14">2 weeks</div>
+              <div class="chip" onclick="toggleChip(this)" data-days="30">1 month</div>
+            </div>
+          </div>
+
+          <div class="pmt-wrap notif-ch" id="pmt-wrap" style="opacity:.4;pointer-events:none;">
+            <div class="pmt-lbl">Alert after this many payments:</div>
+            <div class="pmt-row">
+              <button class="pmt-btn" onclick="changePmt(-1)">−</button>
+              <div class="pmt-val">
+                <div class="pmt-num" id="pmt-num">3</div>
+                <div class="pmt-unit" id="pmt-unit">payments</div>
+              </div>
+              <button class="pmt-btn" onclick="changePmt(1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sg">
+        <div class="sg-title">Appearance</div>
+        <div class="s-card">
+          <div class="s-row tap" onclick="toggleTheme()"><div class="s-ico" style="background:rgba(108,99,255,0.1);">🎨</div><div class="s-txt"><div class="s-lbl">Theme</div><div class="s-meta" id="theme-lbl">Dark Mode</div></div><span class="s-chev">›</span></div>
+        </div>
+      </div>
+
+      <div class="sg">
+        <div class="sg-title">Debug</div>
+        <div class="s-card">
+          <div class="s-row tap" onclick="fireTest()"><div class="s-ico" style="background:rgba(255,92,122,0.1);">🧪</div><div class="s-txt"><div class="s-lbl">Send Test Notification</div><div class="s-meta">Preview a payment alert</div></div><span class="s-chev">›</span></div>
+        </div>
+      </div>
+      <div style="height:12px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <button class="nb active" id="nb-pulse" onclick="showScreen('pulse')" title="Pulse">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+  </button>
+  <button class="nb" id="nb-subs" onclick="showScreen('subs')" title="Subscriptions">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+  </button>
+  <button class="nb" id="nb-future" onclick="showScreen('future')" title="Future You">
+    <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+  </button>
+  <button class="nb" id="nb-japan" onclick="showScreen('japan')" title="JP Mode">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+  </button>
+  <button class="nb" id="nb-settings" onclick="showScreen('settings')" title="Settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="modal" onclick="handleOC(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Subscription</div>
+    <div class="srch-wrap">
+      <span class="srch-icon">🔍</span>
+      <input class="srch-in" id="srch" placeholder="Search Netflix, Spotify…" autocomplete="off" oninput="filterDD(this.value)" onfocus="openDD()">
+      <div class="dd" id="dd"></div>
+    </div>
+    <div style="margin-bottom:12px;"><label class="flbl">Service Name</label><input class="fin" id="f-name" placeholder="e.g. Netflix" style="margin-bottom:0;"></div>
+    <div class="plan-sec" id="plan-sec">
+      <span class="plan-lbl">Choose Your Plan</span>
+      <div class="plan-grid" id="plan-grid"></div>
+      <div class="custom-wrap" id="custom-wrap"><label class="flbl" style="margin-top:8px;">Custom Price ($/mo)</label><input class="fin" id="f-custom" type="number" step="0.01" min="0" placeholder="Enter monthly amount" style="margin-bottom:0;"></div>
+    </div>
+    <div id="manual-wrap" style="margin-bottom:12px;"><label class="flbl">Monthly Price ($)</label><input class="fin" id="f-price" type="number" step="0.01" min="0" placeholder="9.99" style="margin-bottom:0;"></div>
+    <div class="frow">
+      <div><label class="flbl">Category</label><select class="fsel" id="f-cat" style="margin-bottom:0;"><option value="Entertainment">🎬 Entertainment</option><option value="Music">🎵 Music</option><option value="Software">💻 Software</option><option value="Utilities">⚡ Utilities</option><option value="Gaming">🎮 Gaming</option><option value="Fitness">🏋️ Fitness</option><option value="News">📰 News</option><option value="Education">📚 Education</option><option value="Other">📦 Other</option></select></div>
+      <div><label class="flbl">Billing Cycle</label><select class="fsel" id="f-cycle" style="margin-bottom:0;"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="weekly">Weekly</option></select></div>
+    </div>
+    <div style="margin-bottom:12px;margin-top:12px;"><label class="flbl">Status</label><select class="fsel" id="f-status" style="margin-bottom:0;"><option value="active">Active</option><option value="trial">Free Trial</option></select></div>
+    <button class="m-sub" id="m-sub" onclick="addSub()">Add to Kakeibo</button>
+    <button class="m-cancel" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-hdr"><span class="toast-ico">🔔</span><span class="toast-title" id="t-title">Upcoming Charge</span><span class="toast-time" id="t-time">now</span></div>
+  <div class="toast-body" id="t-body">Netflix · $15.49 charges in 3 days</div>
+</div>
+
+<script>
+const FX=149.32;
+let yenMode=false,pmtCount=3,notifTimings=[3],selPlanPrice=null,subs=[];
+
+const SUB_DB=[
+  {name:"Netflix",emoji:"🎬",cat:"Entertainment",plans:[{name:"Standard with Ads",price:6.99},{name:"Standard",price:15.49},{name:"Premium",price:22.99}]},
+  {name:"Hulu",emoji:"📺",cat:"Entertainment",plans:[{name:"With Ads",price:7.99},{name:"No Ads",price:17.99},{name:"Live TV",price:82.99}]},
+  {name:"Disney+",emoji:"🏰",cat:"Entertainment",plans:[{name:"Basic (Ads)",price:7.99},{name:"Premium",price:13.99}]},
+  {name:"HBO Max",emoji:"🎭",cat:"Entertainment",plans:[{name:"With Ads",price:9.99},{name:"Ad-Free",price:15.99},{name:"Ultimate",price:19.99}]},
+  {name:"Amazon Prime",emoji:"📦",cat:"Entertainment",plans:[{name:"Monthly",price:14.99},{name:"Annual (÷12)",price:11.58}]},
+  {name:"Apple TV+",emoji:"🍎",cat:"Entertainment",plans:[{name:"Individual",price:9.99}]},
+  {name:"Peacock",emoji:"🦚",cat:"Entertainment",plans:[{name:"Free",price:0},{name:"Premium",price:5.99},{name:"Premium Plus",price:11.99}]},
+  {name:"Paramount+",emoji:"⛰️",cat:"Entertainment",plans:[{name:"Essential",price:5.99},{name:"With SHOWTIME",price:11.99}]},
+  {name:"Crunchyroll",emoji:"🍜",cat:"Entertainment",plans:[{name:"Fan",price:7.99},{name:"Mega Fan",price:9.99},{name:"Ultimate Fan",price:14.99}]},
+  {name:"YouTube Premium",emoji:"▶️",cat:"Entertainment",plans:[{name:"Individual",price:13.99},{name:"Family",price:22.99},{name:"Student",price:7.99}]},
+  {name:"Spotify",emoji:"🎵",cat:"Music",plans:[{name:"Individual",price:9.99},{name:"Duo",price:13.99},{name:"Family",price:16.99},{name:"Student",price:5.99}]},
+  {name:"Apple Music",emoji:"🎧",cat:"Music",plans:[{name:"Individual",price:10.99},{name:"Family",price:16.99},{name:"Student",price:5.99}]},
+  {name:"YouTube Music",emoji:"🎶",cat:"Music",plans:[{name:"Individual",price:10.99},{name:"Family",price:16.99}]},
+  {name:"Tidal",emoji:"🌊",cat:"Music",plans:[{name:"Individual",price:9.99},{name:"HiFi Plus",price:19.99}]},
+  {name:"iCloud+",emoji:"☁️",cat:"Utilities",plans:[{name:"50 GB",price:0.99},{name:"200 GB",price:2.99},{name:"2 TB",price:9.99},{name:"6 TB",price:29.99}]},
+  {name:"Google One",emoji:"🔵",cat:"Utilities",plans:[{name:"100 GB",price:1.99},{name:"200 GB",price:2.99},{name:"2 TB",price:9.99}]},
+  {name:"Dropbox",emoji:"📁",cat:"Utilities",plans:[{name:"Plus",price:9.99},{name:"Essentials",price:16.58}]},
+  {name:"NordVPN",emoji:"🛡️",cat:"Utilities",plans:[{name:"Basic",price:3.99},{name:"Plus",price:4.99},{name:"Ultimate",price:6.99}]},
+  {name:"Microsoft 365",emoji:"🟦",cat:"Software",plans:[{name:"Personal",price:6.99},{name:"Family",price:9.99},{name:"Business Basic",price:6.00}]},
+  {name:"Adobe Creative Cloud",emoji:"🅰️",cat:"Software",plans:[{name:"Photography",price:9.99},{name:"Single App",price:20.99},{name:"All Apps",price:54.99}]},
+  {name:"Figma",emoji:"🎨",cat:"Software",plans:[{name:"Free",price:0},{name:"Professional",price:12.00},{name:"Organization",price:45.00}]},
+  {name:"Notion",emoji:"📓",cat:"Software",plans:[{name:"Free",price:0},{name:"Plus",price:10.00},{name:"Business",price:15.00}]},
+  {name:"1Password",emoji:"🔑",cat:"Software",plans:[{name:"Individual",price:2.99},{name:"Families",price:4.99}]},
+  {name:"ChatGPT",emoji:"🤖",cat:"Software",plans:[{name:"Free",price:0},{name:"Plus",price:20.00},{name:"Pro",price:200.00}]},
+  {name:"Claude",emoji:"🤖",cat:"Software",plans:[{name:"Free",price:0},{name:"Pro",price:20.00},{name:"Team",price:30.00}]},
+  {name:"Midjourney",emoji:"🖼️",cat:"Software",plans:[{name:"Basic",price:10.00},{name:"Standard",price:30.00},{name:"Pro",price:60.00}]},
+  {name:"Grammarly",emoji:"✍️",cat:"Software",plans:[{name:"Free",price:0},{name:"Premium",price:12.00}]},
+  {name:"Canva",emoji:"🎨",cat:"Software",plans:[{name:"Free",price:0},{name:"Pro",price:12.99},{name:"Teams",price:14.99}]},
+  {name:"Zoom",emoji:"📹",cat:"Software",plans:[{name:"Basic",price:0},{name:"Pro",price:14.99}]},
+  {name:"Slack",emoji:"💬",cat:"Software",plans:[{name:"Free",price:0},{name:"Pro",price:7.25},{name:"Business+",price:12.50}]},
+  {name:"GitHub",emoji:"🐙",cat:"Software",plans:[{name:"Free",price:0},{name:"Pro",price:4.00}]},
+  {name:"LinkedIn Premium",emoji:"💼",cat:"Software",plans:[{name:"Career",price:29.99},{name:"Business",price:59.99}]},
+  {name:"Duolingo",emoji:"🦜",cat:"Education",plans:[{name:"Free",price:0},{name:"Super",price:6.99},{name:"Family",price:9.99}]},
+  {name:"Coursera Plus",emoji:"🎓",cat:"Education",plans:[{name:"Monthly",price:59.00},{name:"Annual (÷12)",price:29.17}]},
+  {name:"MasterClass",emoji:"🏆",cat:"Education",plans:[{name:"Individual",price:10.00},{name:"Duo",price:15.00}]},
+  {name:"Audible",emoji:"🎙️",cat:"Education",plans:[{name:"Plus",price:7.95},{name:"Premium Plus",price:14.95}]},
+  {name:"Headspace",emoji:"🧘",cat:"Fitness",plans:[{name:"Individual",price:12.99},{name:"Family",price:19.99}]},
+  {name:"Calm",emoji:"😌",cat:"Fitness",plans:[{name:"Individual",price:14.99},{name:"Family",price:19.99}]},
+  {name:"Peloton",emoji:"🚴",cat:"Fitness",plans:[{name:"App One",price:12.99},{name:"App+",price:24.00}]},
+  {name:"Strava",emoji:"🏃",cat:"Fitness",plans:[{name:"Free",price:0},{name:"Summit",price:5.99}]},
+  {name:"Xbox Game Pass",emoji:"🎮",cat:"Gaming",plans:[{name:"PC Game Pass",price:9.99},{name:"Ultimate",price:14.99}]},
+  {name:"PlayStation Plus",emoji:"🎮",cat:"Gaming",plans:[{name:"Essential",price:8.99},{name:"Extra",price:14.99},{name:"Premium",price:17.99}]},
+  {name:"Nintendo Switch Online",emoji:"🕹️",cat:"Gaming",plans:[{name:"Individual",price:3.99},{name:"Family",price:7.99}]},
+  {name:"Apple Arcade",emoji:"🕹️",cat:"Gaming",plans:[{name:"Individual",price:4.99}]},
+  {name:"New York Times",emoji:"📰",cat:"News",plans:[{name:"Basic",price:4.00},{name:"All Access",price:8.00}]},
+  {name:"Wall Street Journal",emoji:"📊",cat:"News",plans:[{name:"Digital",price:9.99}]},
+  {name:"Apple One",emoji:"🍎",cat:"Other",plans:[{name:"Individual",price:19.95},{name:"Family",price:25.95},{name:"Premier",price:37.95}]},
+];
+
+function fmt(usd){return yenMode?'¥'+Math.round(usd*FX).toLocaleString():'$'+usd.toFixed(2);}
+function fmtMo(usd){return yenMode?'¥'+Math.round(usd*FX).toLocaleString()+'/mo':'$'+usd.toFixed(2)+'/mo';}
+
+function setCurrency(c){
+  yenMode=(c==='JPY');
+  document.getElementById('cp-usd').classList.toggle('on',c==='USD');
+  document.getElementById('cp-jpy').classList.toggle('on',c==='JPY');
+  document.getElementById('yen-tog').checked=yenMode;
+  renderAll();
+}
+function toggleYen(){setCurrency(document.getElementById('yen-tog').checked?'JPY':'USD');}
+
+function updateSB(){
+  const n=new Date(),h=n.getHours(),m=n.getMinutes();
+  document.getElementById('live-time').textContent=(h%12||12)+':'+(m<10?'0':'')+m+' '+(h>=12?'PM':'AM');
+  if(navigator.getBattery){navigator.getBattery().then(b=>{const p=Math.round(b.level*100);document.getElementById('batt-pct').textContent=p+'%';const f=document.getElementById('batt-fill');f.style.width=p+'%';f.style.background=p<20?'var(--red)':p<50?'var(--amber)':'var(--green)';});}
+}
+updateSB();setInterval(updateSB,30000);
+
+function toggleTheme(){
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme',dark?'light':'dark');
+  document.getElementById('theme-btn').textContent=dark?'☀️':'🌙';
+  document.getElementById('theme-lbl').textContent=dark?'Light Mode':'Dark Mode';
+}
+function upContact(t){
+  if(t==='email'){const v=document.getElementById('email-in').value.trim();document.getElementById('email-disp').textContent=v||'Not linked';}
+  else{const v=document.getElementById('phone-in').value.trim();document.getElementById('phone-disp').textContent=v||'Not linked';}
+}
+function toggleNotif(){
+  const on=document.getElementById('notif-tog').checked;
+  document.querySelectorAll('.notif-ch').forEach(el=>{el.style.opacity=on?'1':'0.4';el.style.pointerEvents=on?'auto':'none';});
+}
+function toggleChip(el){
+  const d=parseInt(el.dataset.days);el.classList.toggle('on');
+  notifTimings=el.classList.contains('on')?[...notifTimings,d]:notifTimings.filter(x=>x!==d);
+}
+function changePmt(delta){
+  pmtCount=Math.max(1,Math.min(24,pmtCount+delta));
+  document.getElementById('pmt-num').textContent=pmtCount;
+  document.getElementById('pmt-unit').textContent=pmtCount===1?'payment':'payments';
+}
+function fireTest(){
+  const s=subs.length?subs[0]:null;
+  const days=notifTimings.length?Math.min(...notifTimings):3;
+  showToast('Upcoming Charge',`${s?s.name:'Netflix'} · ${s?fmt(s.price):'$15.49'} charges in ${days} day${days!==1?'s':''}`);
+}
+function showToast(title,body){
+  const t=document.getElementById('toast'),n=new Date();
+  document.getElementById('t-title').textContent=title;
+  document.getElementById('t-body').textContent=body;
+  document.getElementById('t-time').textContent=(n.getHours()%12||12)+':'+(n.getMinutes()<10?'0':'')+n.getMinutes()+' '+(n.getHours()>=12?'PM':'AM');
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),4500);
+}
+function openModal(){document.getElementById('modal').classList.add('open');setTimeout(()=>document.getElementById('srch').focus(),300);renderDD(SUB_DB);}
+function closeModal(){document.getElementById('modal').classList.remove('open');resetForm();}
+function handleOC(e){if(e.target===document.getElementById('modal'))closeModal();}
+function resetForm(){
+  ['srch','f-name','f-price','f-custom'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-cat').value='Entertainment';document.getElementById('f-cycle').value='monthly';document.getElementById('f-status').value='active';
+  selPlanPrice=null;document.getElementById('plan-sec').style.display='none';document.getElementById('manual-wrap').style.display='block';document.getElementById('custom-wrap').style.display='none';
+  const b=document.getElementById('m-sub');b.textContent='Add to Kakeibo';b.style.background='';
+  closeDD();
+}
+function renderDD(items){
+  const dd=document.getElementById('dd');
+  dd.innerHTML=!items.length?'<div class="dd-empty">Not found — fill in below</div>':
+    items.slice(0,60).map(s=>`<div class="dd-item" onclick="selectSub(${JSON.stringify(s.name).replace(/"/g,'&quot;')})"><span class="d-em">${s.emoji}</span><span class="d-nm">${s.name}</span><span class="d-ct">${s.cat}</span>${s.plans?.length?`<span class="d-bx">${s.plans.length} plan${s.plans.length>1?'s':''}</span>`:''}</div>`).join('');
+  dd.classList.add('open');
+}
+function filterDD(v){const q=v.toLowerCase().trim();renderDD(q?SUB_DB.filter(s=>s.name.toLowerCase().includes(q)||s.cat.toLowerCase().includes(q)):SUB_DB);}
+function openDD(){renderDD(SUB_DB);}
+function closeDD(){document.getElementById('dd').classList.remove('open');}
+function selectSub(name){
+  const f=SUB_DB.find(s=>s.name===name);if(!f)return;
+  document.getElementById('f-name').value=f.name;document.getElementById('f-cat').value=f.cat;document.getElementById('srch').value=f.name;closeDD();
+  if(f.plans?.length){renderPlanGrid(f.plans);document.getElementById('plan-sec').style.display='block';document.getElementById('manual-wrap').style.display='none';}
+  else{document.getElementById('plan-sec').style.display='none';document.getElementById('manual-wrap').style.display='block';}
+}
+function renderPlanGrid(plans){
+  document.getElementById('plan-grid').innerHTML=
+    plans.map((p,i)=>`<div class="plan-opt${i===0?' sel':''}" onclick="selPlan(this,${p.price})"><div class="p-nm">${p.name}</div><div class="p-pr">${p.price===0?'Free':'$'+p.price.toFixed(2)+'/mo'}</div></div>`).join('')+
+    `<div class="plan-opt" onclick="selPlan(this,'custom')"><div class="p-nm">Custom</div><div class="p-pr">Enter price</div></div>`;
+  selPlanPrice=plans[0].price;document.getElementById('custom-wrap').style.display='none';
+}
+function selPlan(el,price){
+  document.querySelectorAll('.plan-opt').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');
+  if(price==='custom'){selPlanPrice=null;document.getElementById('custom-wrap').style.display='block';document.getElementById('f-custom').focus();}
+  else{selPlanPrice=price;document.getElementById('custom-wrap').style.display='none';}
+}
+document.addEventListener('click',e=>{const w=document.querySelector('.srch-wrap');if(w&&!w.contains(e.target))closeDD();});
+function addSub(){
+  const name=document.getElementById('f-name').value.trim(),cat=document.getElementById('f-cat').value,cycle=document.getElementById('f-cycle').value,status=document.getElementById('f-status').value;
+  if(!name){flashErr('Please enter a service name.');return;}
+  let price;
+  const planV=document.getElementById('plan-sec').style.display!=='none';
+  if(planV){price=selPlanPrice===null?parseFloat(document.getElementById('f-custom').value):selPlanPrice;}
+  else{price=parseFloat(document.getElementById('f-price').value);}
+  if(isNaN(price)||price<0){flashErr('Please enter a valid price.');return;}
+  const found=SUB_DB.find(s=>s.name.toLowerCase()===name.toLowerCase());
+  const emoji=found?found.emoji:'📦';
+  const sel=document.querySelector('.plan-opt.sel');
+  const planName=sel?sel.querySelector('.p-nm').textContent:'';
+  let monthly=price;
+  if(cycle==='yearly')monthly=price/12;
+  if(cycle==='weekly')monthly=price*4.33;
+  subs.push({id:Date.now(),name,emoji,cat,price,cycle,monthly,status,planName});
+  closeModal();renderAll();
+  if(document.getElementById('notif-tog').checked&&document.getElementById('notif-app').checked){
+    const days=notifTimings.length?Math.min(...notifTimings):3;
+    setTimeout(()=>showToast('Upcoming Charge',`${name} · ${fmt(price)} charges in ${days} day${days!==1?'s':''}`),3000);
+  }
+}
+function flashErr(msg){const b=document.getElementById('m-sub');b.textContent='⚠ '+msg;b.style.background='var(--red)';setTimeout(()=>{b.textContent='Add to Kakeibo';b.style.background='';},2500);}
+function delSub(id){subs=subs.filter(s=>s.id!==id);renderAll();}
+function renderAll(){renderSubs();renderPulse();renderFuture();}
+function renderSubs(){
+  const list=document.getElementById('sub-list'),cnt=document.getElementById('sub-cnt'),tot=document.getElementById('sub-total');
+  cnt.textContent=subs.length+' active';
+  if(!subs.length){list.innerHTML='<div class="empty"><div class="empty-ico">🗂️</div><p>No subscriptions yet.<br>Add your first below.</p></div>';tot.style.display='none';return;}
+  const total=subs.reduce((a,s)=>a+s.monthly,0);
+  document.getElementById('sub-tv').textContent='−'+fmtMo(total);tot.style.display='flex';
+  list.innerHTML=subs.map(s=>`<div class="sub-item"><div class="sub-ico" style="background:${catColor(s.cat)}">${s.emoji}</div><div class="sub-info"><div class="sub-name">${s.name}</div><div class="sub-meta">${s.cat} · ${s.cycle}</div>${s.planName?`<span class="sub-tag">${s.planName}</span>`:''}</div><div class="sub-r"><div class="sub-price">${fmt(s.price)}</div>${yenMode?`<div class="sub-price-sub">$${s.price.toFixed(2)}/mo</div>`:''}<span class="badge ${s.status==='trial'?'bt':'ba'}">${s.status==='trial'?'Trial':'Active'}</span></div><button class="del-btn" onclick="delSub(${s.id})">✕</button><div class="swipe-del" onclick="delSub(${s.id})"><span>✕</span><span style="font-size:8px">REMOVE</span></div></div>`).join('');
+}
+function renderPulse(){
+  const empty=document.getElementById('pulse-empty'),content=document.getElementById('pulse-content');
+  if(!subs.length){empty.style.display='block';content.style.display='none';return;}
+  empty.style.display='none';content.style.display='block';
+  const mo=subs.reduce((a,s)=>a+s.monthly,0),yr=mo*12;
+  document.getElementById('opp-val').textContent=fmt(yr);
+  document.getElementById('opp-sub').textContent='Across '+subs.length+' subscription'+(subs.length!==1?'s':'');
+  document.getElementById('ring-mo').textContent=yenMode?'¥'+Math.round(mo*FX).toLocaleString():'$'+mo.toFixed(0);
+  document.getElementById('s-count').textContent=subs.length;
+  document.getElementById('s-mo').textContent=fmt(mo);
+  document.getElementById('s-yr').textContent=fmt(yr);
+  document.getElementById('s-avg').textContent=fmt(mo/subs.length);
+  const v=document.getElementById('vibe-text');
+  v.innerHTML=yr>1200?`🧟 Spending <strong>${fmt(yr)}/year</strong> on subscriptions — that's a round-trip flight.`:yr>600?`📊 Tracking <strong>${fmt(yr)}/year</strong> across ${subs.length} services.`:`✅ Looking lean — <strong>${fmt(yr)}/year</strong> across ${subs.length} subscription${subs.length!==1?'s':''}.`;
+  const cats={};subs.forEach(s=>{cats[s.cat]=(cats[s.cat]||0)+s.monthly;});
+  const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const C=['#6C63FF','#22D07A','#FF5C7A','#FFB340','#38BDF8','#FF9EE0','#A8E6CF','#FFD700'];
+  const circ=2*Math.PI*40;let off=0;
+  let arcs='<circle cx="50" cy="50" r="40" fill="none" stroke="var(--card3)" stroke-width="9"/>';let leg='';
+  cl.forEach((c,i)=>{const p=c[1]/mo,d=p*circ,col=C[i%C.length];
+    arcs+=`<circle cx="50" cy="50" r="40" fill="none" stroke="${col}" stroke-width="9" stroke-dasharray="${d} ${circ}" stroke-dashoffset="${-off}" stroke-linecap="round"/>`;
+    off+=d;leg+=`<div class="leg-item"><div class="leg-l"><div class="leg-dot" style="background:${col}"></div>${c[0]}</div><div class="leg-v">${Math.round(p*100)}%</div></div>`;});
+  document.getElementById('ring-svg').innerHTML=arcs;
+  document.getElementById('ring-legend').innerHTML=leg;
+}
+function renderFuture(){
+  const fe=document.getElementById('fut-empty'),fl=document.getElementById('fut-list'),fc=document.getElementById('fut-calc');
+  if(!subs.length){fe.style.display='block';fl.innerHTML='';fc.style.display='none';return;}
+  fe.style.display='none';fc.style.display='block';
+  fl.innerHTML=subs.map(s=>`<div class="tog-card" onclick="toggleFut(this)"><div class="tog-circle"><span class="tog-check">✓</span></div><div style="font-size:18px;width:24px;text-align:center;">${s.emoji}</div><div class="tog-name">${s.name}${s.planName?` <span style="font-size:10px;color:var(--text3);">(${s.planName})</span>`:''}</div><div class="tog-price">${fmt(s.monthly)}/mo</div></div>`).join('');
+  updateProj(0);
+}
+function toggleFut(el){
+  el.classList.toggle('sel');
+  let total=0;
+  document.querySelectorAll('#fut-list .tog-card.sel').forEach(c=>{const m=c.querySelector('.tog-price').textContent.match(/[\d,]+\.?\d*/);if(m){let v=parseFloat(m[0].replace(/,/g,''));if(yenMode)v=v/FX;total+=v;}});
+  document.getElementById('invest-sl').value=Math.min(total,500);
+  updateProj(total);
+}
+function updateProj(v){
+  v=parseFloat(v)||0;
+  document.getElementById('sl-mo').textContent=yenMode?'¥'+Math.round(v*FX).toLocaleString():'$'+v.toFixed(2);
+  const r=0.10/12,calc=n=>v*((Math.pow(1+r,n)-1)/r);
+  const fmtP=x=>{const y=yenMode?x*FX:x;return y>=1000000?(yenMode?'¥':'$')+(y/1000000).toFixed(2)+'M':y>=1000?(yenMode?'¥':'$')+(y/1000).toFixed(1)+'k':(yenMode?'¥':'$')+Math.round(y);};
+  document.getElementById('p10').textContent=fmtP(calc(120));
+  document.getElementById('p20').textContent=fmtP(calc(240));
+  document.getElementById('p30').textContent=fmtP(calc(360));
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  const tm={pulse:0,subs:1,future:2,japan:3,settings:4};
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(tm[id]!==undefined)document.querySelectorAll('.tab')[tm[id]].classList.add('active');
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  const nm={pulse:'nb-pulse',subs:'nb-subs',future:'nb-future',japan:'nb-japan',settings:'nb-settings'};
+  if(nm[id])document.getElementById(nm[id]).classList.add('active');
+}
+function catColor(cat){return({Entertainment:'rgba(255,92,122,0.12)',Music:'rgba(34,208,122,0.1)',Software:'rgba(108,99,255,0.12)',Utilities:'rgba(255,179,64,0.1)',Gaming:'rgba(56,189,248,0.1)',Fitness:'rgba(136,80,255,0.1)',News:'rgba(180,180,180,0.08)',Education:'rgba(0,200,200,0.1)',Other:'rgba(255,255,255,0.04)'})[cat]||'rgba(255,255,255,0.04)';}
+</script>
+</body>
+</html>
